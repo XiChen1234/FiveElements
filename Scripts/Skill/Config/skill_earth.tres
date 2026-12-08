@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="SkillData" format=3 uid="uid://u40p8mp6qvyn"]
+
+[ext_resource type="Material" uid="uid://dcy4o6r370dt5" path="res://Scripts/Skill/Config/earth_ball.tres" id="1_3x3hi"]
+[ext_resource type="Script" uid="uid://cfq373cavoun0" path="res://Scripts/Skill/skill_data.gd" id="2_ef620"]
+
+[resource]
+script = ExtResource("2_ef620")
+skill_name = "SkillEarth"
+ball_material = ExtResource("1_3x3hi")
+ball_gravity = 35.0
+ball_speed = 8.0
+metadata/_custom_type_script = "uid://cfq373cavoun0"

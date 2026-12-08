@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://c5vs2pphw4nov"]
+
+[ext_resource type="Script" uid="uid://gqumffc83ky7" path="res://Scenes/Elements/ball.gd" id="1_lijcn"]
+[ext_resource type="Material" uid="uid://bkeb0gh44axud" path="res://Scripts/Skill/Config/wood_ball.tres" id="1_v2ef3"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_mma0v"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_mma0v"]
+material = ExtResource("1_v2ef3")
+
+[node name="Ball" type="Area3D" unique_id=2129352642]
+script = ExtResource("1_lijcn")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=338032862]
+shape = SubResource("SphereShape3D_mma0v")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1863496101]
+mesh = SubResource("SphereMesh_mma0v")

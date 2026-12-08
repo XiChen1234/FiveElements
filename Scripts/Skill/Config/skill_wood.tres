@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="SkillData" format=3 uid="uid://dfc55xxdwyg2n"]
+
+[ext_resource type="Material" uid="uid://bkeb0gh44axud" path="res://Scripts/Skill/Config/wood_ball.tres" id="1_uvcds"]
+[ext_resource type="Script" uid="uid://cfq373cavoun0" path="res://Scripts/Skill/skill_data.gd" id="2_nwiyn"]
+
+[resource]
+script = ExtResource("2_nwiyn")
+skill_name = "SkillWood"
+ball_material = ExtResource("1_uvcds")
+ball_gravity = 5.0
+metadata/_custom_type_script = "uid://cfq373cavoun0"
