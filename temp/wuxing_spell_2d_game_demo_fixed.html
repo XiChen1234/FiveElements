@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>五行术法 · 2D 横版演示</title>
+<style>
+:root{--bg:#101722;--panel:#182333;--line:#34465b;--text:#e8eef5;--muted:#9baec1;--gold:#e8bd70;--cyan:#8ed5df;--green:#91d5a6}
+*{box-sizing:border-box}
+body{margin:0;background:#0c121b;color:var(--text);font:14px/1.45 "Microsoft YaHei",system-ui,sans-serif}
+.app{width:min(1500px,100%);margin:auto;padding:18px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+h1{font-size:19px;letter-spacing:2px;margin:0}.sub{font-size:11px;color:var(--muted);margin-top:3px}
+.brand{display:flex;gap:12px;align-items:center}.sigil{width:40px;height:40px;border:1px solid #92764b;background:#2b281f;border-radius:10px;display:grid;place-items:center;color:var(--gold);font-size:22px}
+.header-right{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:12px}.tag{border:1px solid var(--line);border-radius:20px;padding:5px 10px;background:#151f2d}
+.game-frame{border:1px solid #3b4a5d;border-radius:13px;overflow:hidden;background:#101a27;box-shadow:0 18px 55px #0008}
+.scene-top{height:42px;background:#172333;border-bottom:1px solid #334256;display:flex;align-items:center;justify-content:space-between;padding:0 15px;font-size:12px;color:#afbdcb}
+.scene-top strong{color:#e7d3a8;letter-spacing:1px}
+canvas{display:block;width:100%;height:auto;aspect-ratio:16/7;background:#18283a;image-rendering:pixelated}
+.hud{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 15px;background:#121c29;border-top:1px solid #344256}
+.hud-left,.hud-right{display:flex;align-items:center;gap:15px;flex-wrap:wrap}.hud-item{font-size:12px;color:var(--muted)}.hud-item b{color:#e8d7b4;margin-left:5px}
+.energy{width:150px;height:7px;background:#0b111a;border-radius:10px;overflow:hidden;display:inline-block;vertical-align:middle;margin-left:7px}.energy i{display:block;width:100%;height:100%;background:linear-gradient(90deg,#b47c38,#f0d18a)}
+.controls{display:grid;grid-template-columns:1.25fr .75fr;gap:13px;margin-top:13px}
+.panel{background:linear-gradient(180deg,#1a2636,#151f2d);border:1px solid var(--line);border-radius:11px;overflow:hidden}
+.panel-head{padding:11px 14px;border-bottom:1px solid #304054;display:flex;justify-content:space-between;align-items:center}.panel-head b{font-size:13px}.panel-head span{font-size:11px;color:var(--muted)}
+.chain-area{padding:13px 14px}
+.chain{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-height:55px;padding:9px;background:#101925;border:1px dashed #45566c;border-radius:9px}
+.node{border:1px solid #596a80;background:#26364a;color:#edf3fa;border-radius:8px;padding:8px 11px;min-width:62px;text-align:center;cursor:pointer;font-weight:700}
+.node small{display:block;color:#aebdcd;font-size:9px;font-weight:400;margin-top:2px}.node.source{border-color:#9a7845;background:#3b3020}.node.rule{border-color:#62869a;background:#1e3948}.node.active{outline:2px solid var(--gold);outline-offset:2px}.arrow{color:#71859c}
+.add{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.add button,.action{background:#253448;border:1px solid #455a72;color:#dce7f2;border-radius:7px;padding:7px 10px;cursor:pointer;font-size:11px}.add button:hover,.action:hover{border-color:var(--gold);color:#fff}
+.actions{display:flex;gap:8px;margin-top:11px;align-items:center}.action.run{background:#806238;border-color:#ad8a51;color:#fff2d5;font-weight:700;padding:9px 17px}.action.reset{background:#26313f}
+.config{padding:13px 14px}.config-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.field label{display:block;color:var(--muted);font-size:10px;margin-bottom:4px}.field input,.field select{width:100%;background:#101925;color:#e8eef5;border:1px solid #3b4d62;border-radius:6px;padding:7px;font:inherit;font-size:12px}.field.wide{grid-column:1/-1}
+.info{font-size:11px;color:var(--muted);margin-top:10px;min-height:33px}
+.log{border-top:1px solid #304054;padding:9px 14px;color:#9eafc1;font-size:11px;min-height:39px}
+.log strong{color:#e8d2a7}
+@media(max-width:850px){.controls{grid-template-columns:1fr}.header-right{display:none}canvas{aspect-ratio:16/9}}
+@media(max-width:520px){.app{padding:8px}.hud{align-items:flex-start;flex-direction:column}.energy{width:100px}.config-grid{grid-template-columns:1fr}.field.wide{grid-column:auto}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="brand"><div class="sigil">☯</div><div><h1>五行术法 · 2D 横版演示</h1><div class="sub">SIDE-SCROLLING SPELL PREVIEW · 单次施法演出</div></div></div>
+ <div class="header-right"><span class="tag">演示场景：荒野试炼场</span><span class="tag">术式引擎 V0.2</span></div>
+</header>
+
+<section class="game-frame">
+ <div class="scene-top"><span>◈ 荒野 · 黄昏</span><strong>术式演出预览</strong><span id="sceneState">待机中</span></div>
+ <canvas id="game" width="1280" height="560"></canvas>
+ <div class="hud">
+  <div class="hud-left">
+   <span class="hud-item">道士 <b>Lv. 1</b></span>
+   <span class="hud-item">灵气 <b id="qiText">100 / 100</b><span class="energy"><i id="qiBar"></i></span></span>
+  </div>
+  <div class="hud-right">
+   <span class="hud-item">当前实体 <b id="entityText">无</b></span>
+   <span class="hud-item">分支 <b id="branchText">0</b></span>
+   <span class="hud-item">状态 <b id="statusText">等待施法</b></span>
+  </div>
+ </div>
+</section>
+
+<section class="controls">
+ <div class="panel">
+  <div class="panel-head"><b>法术链配置</b><span>节点按从左到右执行</span></div>
+  <div class="chain-area">
+   <div class="chain" id="chain"></div>
+   <div class="add">
+    <button onclick="add('wood')">＋ 木</button><button onclick="add('fire')">＋ 火</button><button onclick="add('water')">＋ 水</button><button onclick="add('earth')">＋ 土</button><button onclick="add('metal')">＋ 金</button>
+    <button onclick="add('split')">＋ (木:分裂)</button><button onclick="add('move')">＋ (水:移动)</button><button onclick="add('burn')">＋ (火:燃烧)</button><button onclick="add('pierce')">＋ (金:穿透)</button>
+   </div>
+   <div class="actions"><button class="action run" onclick="cast()">▶ 施放一次</button><button class="action reset" onclick="resetDemo()">恢复示例</button><button class="action" onclick="clearChain()">清空节点</button></div>
+  </div>
+  <div class="log" id="log">待机：灵气将在道士身前以静止状态凝聚，施法后按法术链依次演出。</div>
+ </div>
+ <div class="panel">
+  <div class="panel-head"><b>节点参数</b><span>选择节点进行配置</span></div>
+  <div class="config">
+   <div class="config-grid" id="config">
+    <div class="field"><label>初始灵气</label><input id="initialQi" type="number" min="1" max="500" value="100" onchange="updateSource()"></div>
+    <div class="field"><label>当前选择</label><input value="灵气源" disabled></div>
+   </div>
+   <div class="info" id="hint">默认术式：灵气(100) → 木 → 火。木生火先扣除20%灵气，再将剩余灵气乘以2。</div>
+  </div>
+ </div>
+</section>
+</div>
+<script>
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+ctx.imageSmoothingEnabled=false;
+const W=1280,H=560,ground=438;
+const names={source:'灵气',wood:'木',fire:'火',water:'水',earth:'土',metal:'金',split:'(木)',move:'(水)',burn:'(火)',pierce:'(金)'};
+const glyph={wood:'木',fire:'火',water:'水',earth:'土',metal:'金'};
+const colors={wood:'#83bd70',fire:'#ff9b45',water:'#72cce8',earth:'#bc9364',metal:'#c8d4df'};
+let chain=[{type:'source',qi:100},{type:'wood'},{type:'fire'}],selected=2;
+let actors=[],particles=[],state='idle',startTime=0,duration=0,events=[],result={qi:100,entity:null,branches:0,behaviors:[]},lastFrame=0;
+const $=id=>document.getElementById(id);
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
+function text(t,x,y,size=13,color='#dce5ef'){ctx.fillStyle=color;ctx.font=`${size}px "Microsoft YaHei",sans-serif`;ctx.fillText(t,x,y)}
+function drawBackground(){
+ const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#17263b');g.addColorStop(.64,'#344357');g.addColorStop(1,'#202b2d');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ // sunset
+ const sun=ctx.createRadialGradient(930,180,10,930,180,150);sun.addColorStop(0,'#e9b87855');sun.addColorStop(1,'#e9b87800');ctx.fillStyle=sun;ctx.fillRect(730,0,400,360);rect(907,155,46,46,'#dcae78');rect(916,146,28,8,'#e9c18b');
+ // distant hills
+ ctx.fillStyle='#27384a';ctx.beginPath();ctx.moveTo(0,350);ctx.lineTo(120,260);ctx.lineTo(220,330);ctx.lineTo(370,235);ctx.lineTo(520,337);ctx.lineTo(700,250);ctx.lineTo(850,335);ctx.lineTo(1040,250);ctx.lineTo(1280,350);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#202f37';ctx.beginPath();ctx.moveTo(0,380);ctx.lineTo(160,320);ctx.lineTo(300,375);ctx.lineTo(500,300);ctx.lineTo(690,380);ctx.lineTo(890,315);ctx.lineTo(1080,375);ctx.lineTo(1280,320);ctx.lineTo(1280,460);ctx.lineTo(0,460);ctx.closePath();ctx.fill();
+ // ground
+ rect(0,ground,W,H-ground,'#26332c');rect(0,ground,W,4,'#68765b');
+ for(let i=0;i<50;i++){let x=(i*83)%W,y=ground+18+(i*37)%100;rect(x,y,18+(i%4)*5,2,'#3b4937');}
+ // grass tufts
+ for(let x=20;x<W;x+=47){rect(x,ground-7,3,8,'#71815c');rect(x+4,ground-4,3,5,'#637653')}
+ // small stones
+ for(let x=300;x<W;x+=190){rect(x,ground+28,18,8,'#39443d');rect(x+4,ground+24,10,5,'#4a5548')}
+}
+function drawPlayer(){
+ const x=145,y=ground-105;
+ // shadow
+ ctx.fillStyle='#0a1117aa';ctx.beginPath();ctx.ellipse(x+26,ground+2,42,9,0,0,Math.PI*2);ctx.fill();
+ // robe silhouette pixel layers
+ rect(x+7,y+38,38,57,'#26384b');rect(x+1,y+50,12,43,'#31485b');rect(x+39,y+49,14,44,'#31485b');
+ rect(x+12,y+92,13,12,'#20242a');rect(x+32,y+92,13,12,'#20242a');
+ // belt
+ rect(x+8,y+59,39,7,'#a88953');rect(x+24,y+60,7,5,'#e0c17e');
+ // neck and head
+ rect(x+19,y+24,17,18,'#d5a77d');rect(x+12,y+5,32,29,'#d8b18a');rect(x+9,y+12,5,15,'#b88a6a');
+ // hair
+ rect(x+10,y+3,35,9,'#20252c');rect(x+8,y+9,7,20,'#20252c');rect(x+40,y+9,7,20,'#20252c');
+ // hat
+ rect(x+3,y-2,48,7,'#25364a');rect(x+13,y-12,29,12,'#344c63');rect(x+24,y-18,7,8,'#d7b56e');
+ // face / eyes
+ rect(x+34,y+17,3,3,'#252b31');
+ // sleeve and talisman hand
+ rect(x+42,y+44,24,12,'#31485b');rect(x+61,y+46,10,8,'#d5a77d');
+ // sash
+ rect(x+14,y+42,5,40,'#b78f51');
+ text('道',x+19,y+78,12,'#e7d2a2');
+}
+function drawOrb(x,y,r,color,phase=0,stable=true){
+ ctx.save();ctx.globalAlpha=.2;ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r*2.4,0,Math.PI*2);ctx.fill();ctx.restore();
+ ctx.save();ctx.translate(x,y);ctx.rotate(phase);
+ ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,0,r*1.5,r*.62,0,0,Math.PI*2);ctx.stroke();
+ ctx.rotate(-phase*1.7);ctx.beginPath();ctx.ellipse(0,0,r*.65,r*1.35,0,0,Math.PI*2);ctx.stroke();
+ const grad=ctx.createRadialGradient(-r*.3,-r*.3,1,0,0,r);grad.addColorStop(0,'#ffffff');grad.addColorStop(.25,color);grad.addColorStop(1,'#273343');
+ ctx.fillStyle=grad;ctx.beginPath();ctx.arc(0,0,r*.68,0,Math.PI*2);ctx.fill();
+ ctx.restore();
+}
+function drawEntity(a,time){
+ let x=a.x,y=a.y,scale=a.scale||1;
+ if(a.type==='qi'){drawOrb(x,y,15,'#e8d6a4',time*.001);return}
+ const c=colors[a.type]||'#fff';
+ if(a.type==='fire'){
+  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+  ctx.fillStyle='#ff7b35';ctx.beginPath();ctx.moveTo(-18,14);ctx.quadraticCurveTo(-25,-8,-4,-31);ctx.quadraticCurveTo(-4,-14,5,-21);ctx.quadraticCurveTo(22,-2,16,15);ctx.quadraticCurveTo(0,25,-18,14);ctx.fill();
+  ctx.fillStyle='#ffd477';ctx.beginPath();ctx.moveTo(-8,13);ctx.quadraticCurveTo(-9,-2,3,-14);ctx.quadraticCurveTo(4,-2,10,4);ctx.quadraticCurveTo(9,15,-8,13);ctx.fill();ctx.restore();
+ }else if(a.type==='water'){
+  ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x,y-22);ctx.bezierCurveTo(x+30,y+4,x+16,y+22,x,y+22);ctx.bezierCurveTo(x-18,y+20,x-27,y+4,x,y-22);ctx.fill();
+ }else if(a.type==='wood'){
+  rect(x-5,y-23,10,45,'#79583d');rect(x-20,y-12,17,8,c);rect(x+3,y-4,20,8,c);rect(x-15,y-27,18,9,'#a5d27d');
+ }else if(a.type==='earth'){
+  ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x-23,y+15);ctx.lineTo(x-17,y-8);ctx.lineTo(x-4,y-20);ctx.lineTo(x+17,y-13);ctx.lineTo(x+25,y+13);ctx.closePath();ctx.fill();rect(x-8,y-4,12,4,'#f3a45c');
+ }else if(a.type==='metal'){
+  ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x,y-26);ctx.lineTo(x+20,y+17);ctx.lineTo(x-20,y+17);ctx.closePath();ctx.fill();rect(x-4,y-4,8,17,'#f4e5c7');
+ }
+}
+function drawParticles(dt){
+ for(let i=particles.length-1;i>=0;i--){let p=particles[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=35*dt;p.life-=dt;ctx.globalAlpha=Math.max(0,p.life/p.max);rect(p.x,p.y,p.size,p.size,p.color);ctx.globalAlpha=1;if(p.life<=0)particles.splice(i,1)}
+}
+function burst(x,y,color,count=18){for(let i=0;i<count;i++){let a=Math.random()*Math.PI*2,s=30+Math.random()*120;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-25,life:.45+Math.random()*.55,max:1,size:2+Math.random()*4,color})}}
+function draw(time,dt){
+ drawBackground();drawPlayer();
+ // player-front qi anchor, visible during idle and before conversion
+ if(state==='idle'||state==='ready'){
+  drawOrb(260,ground-85,15,'#e8d6a4',time*.0005);
+  text('灵气凝聚中',226,ground-128,12,'#e8d6a4');
+  // subtle ground rune
+  ctx.strokeStyle='#c7b17b55';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(260,ground-3,37,8,0,0,Math.PI*2);ctx.stroke();
+ }
+ actors.forEach(a=>drawEntity(a,time));
+ drawParticles(dt);
+ // atmospheric fireflies
+ for(let i=0;i<12;i++){let x=(i*113+time*.008)%W,y=130+(i*47)%230+Math.sin(time*.001+i)*8;rect(x,y,2,2,'#d7c58c66')}
+ if(state==='playing'){text('施法演出中',W-150,35,13,'#f0d9a8')}
+}
+function loop(t){let dt=Math.min(.04,(t-lastFrame)/1000||0);lastFrame=t;draw(t,dt);requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+
+function renderChain(){
+ const el=$('chain');el.innerHTML='';
+ chain.forEach((n,i)=>{
+  if(i){let ar=document.createElement('span');ar.className='arrow';ar.textContent='➜';el.appendChild(ar)}
+  let b=document.createElement('button');b.className='node '+(i===0?'source':['split','move','burn','pierce'].includes(n.type)?'rule':'')+(selected===i?' active':'');
+  b.innerHTML=`${names[n.type]}<small>${i===0?'能量源':(['split','move','burn','pierce'].includes(n.type)?'抽象规则':'实体节点')}</small>`;
+  b.onclick=()=>{selected=i;renderChain();renderConfig()};el.appendChild(b);
+ });
+ renderConfig();
+}
+function renderConfig(){
+ const n=chain[selected];let c=$('config'),hint=$('hint');
+ if(!n){c.innerHTML='';hint.textContent='先添加一个节点。';return}
+ let html='';
+ if(n.type==='source')html=`<div class="field"><label>初始灵气</label><input type="number" min="1" max="500" value="${n.qi}" onchange="chain[0].qi=Math.max(1,+this.value)"></div><div class="field"><label>初始状态</label><input value="玩家身前静止凝聚" disabled></div>`;
+ else if(n.type==='split')html=`<div class="field"><label>分裂数量</label><input type="number" min="2" max="8" value="${n.count||3}" onchange="chain[${selected}].count=Math.max(2,Math.min(8,+this.value))"></div><div class="field"><label>消耗灵气</label><input value="10（暂定）" disabled></div>`;
+ else if(n.type==='move'||n.type==='burn')html=`<div class="field"><label>持续时间（秒）</label><input type="number" min="1" max="20" value="${n.duration||(n.type==='move'?3:2)}" onchange="chain[${selected}].duration=Math.max(1,+this.value)"></div><div class="field"><label>执行方式</label><input value="启动后并发，不阻塞" disabled></div>`;
+ else html=`<div class="field"><label>实体类型</label><input value="${names[n.type]}" disabled></div><div class="field"><label>转化成本</label><input value="普通转化消耗20%" disabled></div>`;
+ if(n.type!=='source')html+=`<div class="field wide"><button class="action" onclick="removeNode()" style="width:100%">删除当前节点</button></div>`;
+ c.innerHTML=html;
+ hint.textContent=n.type==='source'?'灵气源：施法开始时在玩家身前静止生成。':n.type==='wood'?'木实体：普通生成不消耗灵气；木 → 火触发当前唯一启用的相生增能。':n.type==='fire'?'火实体：木生火时，火的灵气量 = (木灵气 - 20%) × 2。':n.type==='split'?'分裂：扣除10单位灵气后均分；子实体继承有效状态并成为独立分支。':n.type==='move'?'移动：实体开始向右移动；行为持续期间后续节点仍可执行。':n.type==='burn'?'燃烧：实体附加持续燃烧状态，可与移动等行为并发。':'实体节点：先检查相克，再检查已启用的相生关系，否则普通转化。';
+}
+function add(type){if(state==='playing')return;chain.push({type});selected=chain.length-1;renderChain()}
+function removeNode(){if(selected===0)return;chain.splice(selected,1);selected=Math.min(selected,chain.length-1);renderChain()}
+function updateSource(){
+  // 配置面板会随选中节点重绘，initialQi 输入框不一定存在。
+  // 初始灵气值以法术链中的 source 节点数据为准，避免读取 null.value。
+  if(!chain.length || chain[0].type!=='source') return;
+  chain[0].qi=Math.max(1,Math.min(500,Number(chain[0].qi)||100));
+}
+function clearChain(){chain=[{type:'source',qi:100}];selected=0;renderChain();resetScene()}
+function resetDemo(){chain=[{type:'source',qi:100},{type:'wood'},{type:'fire'}];selected=2;renderChain();resetScene()}
+function resetScene(){state='idle';actors=[];particles=[];result={qi:chain[0].qi,entity:null,branches:0,behaviors:[]};$('sceneState').textContent='待机中';$('statusText').textContent='等待施法';$('entityText').textContent='无';$('branchText').textContent='0';$('qiText').textContent=chain[0].qi+' / '+chain[0].qi;$('qiBar').style.width='100%';$('log').textContent='待机：灵气将在道士身前以静止状态凝聚，施法后按法术链依次演出。'}
+function setHud(qi,max,entity,branches,status){$('qiText').textContent=Math.max(0,qi.toFixed(1))+' / '+max;$('qiBar').style.width=Math.max(0,Math.min(100,qi/max*100))+'%';$('entityText').textContent=entity?names[entity]:'无';$('branchText').textContent=branches;$('statusText').textContent=status}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function cast(){
+ if(state==='playing')return;
+ updateSource();resetScene();state='ready';let max=chain[0].qi,qi=max,entity=null,branches=1,behaviors=[];
+ actors=[{type:'qi',x:260,y:ground-85,scale:1}];setHud(qi,max,null,1,'灵气凝聚');
+ $('sceneState').textContent='灵气凝聚';$('log').textContent=`灵气(${qi})在道士身前静止生成。`;
+ await wait(650);state='playing';$('sceneState').textContent='术式执行中';
+ for(let i=1;i<chain.length;i++){
+  if(state!=='playing')return;
+  const n=chain[i],t=n.type;
+  if(['wood','fire','water','earth','metal'].includes(t)){
+   if(!entity){entity=t;actors=[{type:t,x:260,y:ground-90}];burst(260,ground-90,colors[t],20);$('log').innerHTML=`灵气转化为<strong>${names[t]}</strong>实体。`;setHud(qi,max,entity,branches,'实体生成');await wait(700)}
+   else{
+    const clashes=[['fire','water'],['fire','metal'],['metal','wood'],['wood','earth'],['earth','water']];
+    if(clashes.some(p=>p.includes(entity)&&p.includes(t))){
+     burst(260,ground-90,'#d9e7f0',40);actors=[];qi=0;entity=null;branches=0;$('log').innerHTML=`<strong>${names[t]}</strong>与当前实体相克，发生湮灭，分支终止。`;setHud(0,max,null,0,'湮灭');await wait(900);break;
+    }
+    if(entity==='wood'&&t==='fire'){qi=(qi*.8)*2;$('log').innerHTML=`触发<strong>木生火</strong>：(${(qi/2).toFixed(1)} × 0.8) × 2 = <strong>${qi.toFixed(1)}</strong>。`; }
+    else{qi*=.8;$('log').innerHTML=`普通转化：${names[entity]} → ${names[t]}，扣除20%，剩余 ${qi.toFixed(1)}。`;}
+    entity=t;actors=actors.map(a=>({...a,type:t}));burst(260,ground-90,colors[t],18);setHud(qi,max,entity,branches,'实体转化');await wait(700);
+   }
+  }else if(t==='split'){
+   if(qi<=10){actors=[];entity=null;branches=0;qi=0;$('log').textContent='灵气不足以支付分裂消耗，当前分支终止。';setHud(qi,max,null,0,'灵气耗尽');break}
+   qi-=10;branches=n.count||3;let each=qi/branches;actors=[];
+   for(let j=0;j<branches;j++){let angle=(j-(branches-1)/2);actors.push({type:entity,x:260+angle*65,y:ground-92-Math.abs(angle)*12,scale:.82})}
+   $('log').innerHTML=`木抽象规则：消耗10灵气，分裂为<strong>${branches}</strong>个独立分支，每个约 ${each.toFixed(1)} 灵气。`;
+   setHud(qi,max,entity,branches,'分裂完成');burst(260,ground-90,'#a5d58b',25);await wait(750);
+  }else if(t==='move'){
+   if(!entity)continue;let d=(n.duration||3)*1000;behaviors.push('移动');$('log').innerHTML=`水抽象规则启动<strong>移动</strong>行为（${n.duration||3}s），管道继续执行。`;setHud(qi,max,entity,branches,'移动行为启动');
+   actors.forEach((a,j)=>{a.vx=75+(j-(branches-1)/2)*12;a.until=performance.now()+d});await wait(500);
+  }else if(t==='burn'){
+   if(!entity)continue;behaviors.push('燃烧');$('log').innerHTML=`火抽象规则启动<strong>燃烧</strong>行为（${n.duration||2}s），与其他行为并发。`;setHud(qi,max,entity,branches,'燃烧行为启动');await wait(500);
+  }else if(t==='pierce'){
+   if(!entity)continue;behaviors.push('穿透');$('log').innerHTML='金抽象规则赋予实体<strong>穿透</strong>属性。';await wait(450);
+  }
+ }
+ if(entity&&qi>0){
+  // One-shot projectile travel and impact
+  $('log').innerHTML='术式链执行完毕，实体开始向右飞行；本次演出将在命中目标后结束。';
+  setHud(qi,max,entity,branches,'效果展示');
+  let targetX=1000,begin=performance.now(),from=actors.map(a=>a.x);
+  await new Promise(resolve=>{
+   function travel(now){
+    if(state!=='playing'){resolve();return}
+    let p=Math.min(1,(now-begin)/1550),e=p*p*(3-2*p);
+    actors.forEach((a,j)=>{a.x=from[j]+(targetX-from[j])*e;a.y=ground-90+(j-(branches-1)/2)*-8+Math.sin(p*Math.PI*5+j)*5});
+    if(p<1)requestAnimationFrame(travel);else resolve();
+   }requestAnimationFrame(travel);
+  });
+  burst(targetX,ground-90,colors[entity]||'#fff',36);await wait(450);
+  $('log').innerHTML=`<strong>${names[entity]}</strong>命中目标位置。演出结束；实体灵气 ${qi.toFixed(1)}，分支 ${branches}。`;
+  setHud(qi,max,entity,branches,'演出结束');$('sceneState').textContent='演出结束';
+ }else{$('sceneState').textContent='分支已终止'}
+ state='idle';
+}
+renderChain();resetScene();
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="EnergyChain" format=3 uid="uid://duon8gvopp4b1"]
+
+[ext_resource type="Script" uid="uid://noqnn83js1hj" path="res://2D/Scripts/energy_chain.gd" id="1_7ywys"]
+[ext_resource type="Script" uid="uid://b0ynqhrc3ad0i" path="res://2D/Scripts/energy_item.gd" id="2_iafy8"]
+[ext_resource type="Resource" uid="uid://jijo0e68pfn1" path="res://2D/Resources/start_energy_item.tres" id="3_iafy8"]
+
+[resource]
+script = ExtResource("1_7ywys")
+steps = Array[ExtResource("2_iafy8")]([ExtResource("3_iafy8")])
+metadata/_custom_type_script = "uid://noqnn83js1hj"

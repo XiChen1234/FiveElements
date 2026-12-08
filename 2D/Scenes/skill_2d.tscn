@@ -1,0 +1,21 @@
+[gd_scene format=3 uid="uid://c7ten4tjsadjh"]
+
+[ext_resource type="Texture2D" uid="uid://v3r0wsqngshq" path="res://icon.svg" id="1_0bf7e"]
+[ext_resource type="Script" uid="uid://dvskntdqy6rie" path="res://2D/Scenes/skill_2d.gd" id="1_hfay7"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_0bf7e"]
+size = Vector2(50.000008, 50)
+
+[node name="Skill2D" type="Area2D" unique_id=1289822274]
+scale = Vector2(0.2, 0.2)
+script = ExtResource("1_hfay7")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=541214311]
+position = Vector2(5.960463e-07, 1.1920921e-06)
+scale = Vector2(0.99999964, 0.99999964)
+shape = SubResource("RectangleShape2D_0bf7e")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1247910164]
+modulate = Color(18.892157, 18.892157, 18.892157, 1)
+scale = Vector2(0.39999998, 0.39999998)
+texture = ExtResource("1_0bf7e")

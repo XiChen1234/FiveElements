@@ -1,0 +1,33 @@
+[gd_scene format=3 uid="uid://dyw1rwbip1le2"]
+
+[ext_resource type="Script" uid="uid://cj5r1gmhwirn0" path="res://2D/Scenes/player_2d.gd" id="1_htby2"]
+[ext_resource type="Texture2D" uid="uid://v3r0wsqngshq" path="res://icon.svg" id="1_xgvf2"]
+[ext_resource type="PackedScene" uid="uid://c7ten4tjsadjh" path="res://2D/Scenes/skill_2d.tscn" id="3_fueu5"]
+[ext_resource type="Script" uid="uid://noqnn83js1hj" path="res://2D/Scripts/energy_chain.gd" id="3_lfl1i"]
+[ext_resource type="Script" uid="uid://b0ynqhrc3ad0i" path="res://2D/Scripts/energy_item.gd" id="4_01glx"]
+[ext_resource type="Resource" uid="uid://jijo0e68pfn1" path="res://2D/Resources/start_energy_item.tres" id="5_01glx"]
+
+[sub_resource type="Resource" id="Resource_skr6a"]
+script = ExtResource("4_01glx")
+element = 2
+metadata/_custom_type_script = "uid://b0ynqhrc3ad0i"
+
+[sub_resource type="Resource" id="Resource_01glx"]
+script = ExtResource("3_lfl1i")
+steps = Array[ExtResource("4_01glx")]([ExtResource("5_01glx"), SubResource("Resource_skr6a"), SubResource("Resource_skr6a")])
+metadata/_custom_type_script = "uid://noqnn83js1hj"
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_k8jia"]
+size = Vector2(64, 64)
+
+[node name="Player2D" type="CharacterBody2D" unique_id=1652490297]
+script = ExtResource("1_htby2")
+skill_scene = ExtResource("3_fueu5")
+energy_chain = SubResource("Resource_01glx")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1130883270]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("1_xgvf2")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=682936208]
+shape = SubResource("RectangleShape2D_k8jia")
